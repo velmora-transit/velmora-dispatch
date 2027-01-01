@@ -20,3 +20,28 @@ test('a route needs at least two stops', () => {
   const errors = validateRoute({ id: 'R999', stops: [routes[0].stops[0]] });
   assert.deepEqual(errors, ['Route needs at least two stops']);
 });
+
+test('a stop without a name is rejected', () => {
+  const route = structuredClone(routes[0]);
+  delete route.stops[0].name;
+  const errors = validateRoute(route);
+  assert.ok(errors.includes('Stop 1 needs an id and a name'));
+});
+
+test('a duplicated stop id is rejected', () => {
+  const route = structuredClone(routes[0]);
+  route.stops[1].id = route.stops[0].id;
+  const errors = validateRoute(route);
+  assert.ok(errors.includes(`Stop id ${route.stops[0].id} is used twice`));
+});
+
+test('a later stop with zero minutes from the previous stop is rejected', () => {
+  const route = structuredClone(routes[0]);
+  route.stops[1].minutesFromPrevious = 0;
+  const errors = validateRoute(route);
+  assert.ok(errors.includes(`Stop ${route.stops[1].id} needs minutesFromPrevious greater than 0`));
+});
+
+test('input that is not an object is rejected', () => {
+  assert.deepEqual(validateRoute(null), ['Route must be an object']);
+});
