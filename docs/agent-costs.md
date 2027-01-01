@@ -16,3 +16,5 @@ One row per agent run. Read the AI Credits from `/usage` in the Copilot CLI, or 
 | 2027-01-02 | Timing refactor, session 1 | CLI local | default | Auto (Copilot Fusion) | 0.76 | Issue #13, stopped after step 2 |
 | 2027-01-02 | Timing refactor, session 2 | CLI local | default | Auto (Copilot Fusion) | 0.82 | Resumed from PROGRESS.md |
 | 2027-01-02 | Drift check | CLI local | default | Auto (Copilot Fusion) | 0.69 | Reverted src/rules.js |
+| 2027-01-02 | 30-stop limit | CLI local | default | Auto (Copilot Fusion) | 0.38 | Issue #15, score 6 of 6, merged |
+| 2027-01-02 | Rush-hour factor | CLI local | default | Auto (Copilot Fusion) | 0.59 | Issue #16, score 4 of 6, closed |
