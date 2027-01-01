@@ -11,6 +11,11 @@ function formatArrivalLine(entry) {
   return `${formatTime(entry.arrival)}  ${entry.name}`;
 }
 
+function formatDelayedArrival(entry, delayMinutes) {
+  const arrivalLine = formatArrivalLine(entry);
+  return delayMinutes === 0 ? arrivalLine : `${arrivalLine} (+${delayMinutes} min)`;
+}
+
 function formatRouteSummary(route) {
   return `${route.id} ${route.name}: ${route.stops.length} stops, ${totalTripMinutes(route)} min`;
 }
@@ -19,4 +24,4 @@ function stopNames(route) {
   return route.stops.map((stop) => stop.name);
 }
 
-module.exports = { formatTime, formatArrivalLine, formatRouteSummary, stopNames };
+module.exports = { formatTime, formatArrivalLine, formatDelayedArrival, formatRouteSummary, stopNames };
