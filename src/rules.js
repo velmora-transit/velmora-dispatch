@@ -2,7 +2,7 @@
 
 // Dispatch rules: decide whether a bus may start a route.
 
-const MAX_DRIVER_HOURS = 9;
+const MAX_DRIVER_HOURS = 10;
 
 function canDispatch(bus, route) {
   const reasons = [];
