@@ -55,13 +55,14 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const prRef = `refs/pull/${context.payload.pull_request.number}/merge`;
-            // Wait up to 10 minutes for CodeQL default setup to analyze this merge commit.
+            const pr = context.payload.pull_request;
+            const prRef = `refs/pull/${pr.number}/head`;
+            // Wait up to 10 minutes for CodeQL default setup to analyze the newest commit of the pull request.
             let analyzed = false;
             for (let i = 0; i < 20 && !analyzed; i++) {
               try {
                 const { data } = await github.rest.codeScanning.listRecentAnalyses({ owner, repo, ref: prRef, per_page: 20 });
-                analyzed = data.some((a) => a.commit_sha === context.sha);
+                analyzed = data.some((a) => a.commit_sha === pr.head.sha);
               } catch (error) {
                 core.info(`No analyses yet (${error.status}).`);
               }
@@ -74,7 +75,7 @@ jobs:
             }
             const list = async (ref) => github.paginate(github.rest.codeScanning.listAlertsForRepo, { owner, repo, ref, state: 'open', per_page: 100 });
             const onPr = await list(prRef);
-            const onMain = await list(`refs/heads/${context.payload.pull_request.base.ref}`);
+            const onMain = await list(`refs/heads/${pr.base.ref}`);
             const known = new Set(onMain.map((a) => a.number));
             const fresh = onPr.filter((a) => !known.has(a.number));
             core.setOutput('new', String(fresh.length));
