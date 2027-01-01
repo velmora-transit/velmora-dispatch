@@ -19,4 +19,9 @@ function stopNames(route) {
   return route.stops.map((stop) => stop.name);
 }
 
-module.exports = { formatTime, formatArrivalLine, formatRouteSummary, stopNames };
+function formatOccupancy(bus) {
+  const percent = Math.round((bus.passengers / bus.capacity) * 100);
+  return `${bus.id} ${percent}% full`;
+}
+
+module.exports = { formatTime, formatArrivalLine, formatRouteSummary, stopNames, formatOccupancy };
