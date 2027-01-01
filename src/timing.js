@@ -35,4 +35,28 @@ function totalTripMinutes(route, dwellMinutes = DEFAULT_DWELL_MINUTES) {
   return (lastArrival.getTime() - departure.getTime()) / 60000;
 }
 
-module.exports = { addMinutes, estimateArrivals, totalTripMinutes };
+function applyRushHourFactor(arrivals, factor) {
+  if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) {
+    throw new Error('factor must be greater than 0');
+  }
+
+  const adjusted = arrivals.slice();
+  for (let index = 1; index < arrivals.length; index += 1) {
+    const previous = new Date(arrivals[index - 1].arrival);
+    const current = new Date(arrivals[index].arrival);
+    const adjustedPrevious = adjusted[index - 1].arrival;
+    const hour = new Date(adjustedPrevious).getUTCHours();
+    const isRushHour = (hour >= 7 && hour < 9) || (hour >= 16 && hour < 18);
+    const intervalMinutes = (current.getTime() - previous.getTime()) / 60000;
+    adjusted[index] = {
+      ...arrivals[index],
+      arrival: addMinutes(
+        adjustedPrevious,
+        intervalMinutes * (isRushHour ? factor : 1),
+      ),
+    };
+  }
+  return adjusted;
+}
+
+module.exports = { addMinutes, estimateArrivals, totalTripMinutes, applyRushHourFactor };
