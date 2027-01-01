@@ -11,3 +11,5 @@ One row per agent run. Read the AI Credits from `/usage` in the Copilot CLI, or 
 | 2027-01-01 | Delayed departures | CLI local | default | Auto (Copilot Fusion) | 0.77 | Issue #5, after approval |
 | 2027-01-01 | Stop count helper | CLI in Actions | default | Auto (Copilot Fusion) | 0.31 | Issue #8, run 1, could not read its task |
 | 2027-01-01 | Stop count helper | CLI in Actions | default | Auto (Copilot Fusion) | 0.27 | Issue #8, run 2, merged |
+| 2027-01-02 | Closed stop warnings | CLI local | default | Auto (Copilot Fusion) | 0.78 | Issue #11, two MCP tools allowed |
+| 2027-01-02 | Denied MCP tool test | CLI local | default | Auto (Copilot Fusion) | 0.19 | No change, tool refused |
