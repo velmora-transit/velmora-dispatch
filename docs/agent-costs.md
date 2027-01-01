@@ -18,3 +18,6 @@ One row per agent run. Read the AI Credits from `/usage` in the Copilot CLI, or 
 | 2027-01-02 | Drift check | CLI local | default | Auto (Copilot Fusion) | 0.69 | Reverted src/rules.js |
 | 2027-01-02 | 30-stop limit | CLI local | default | Auto (Copilot Fusion) | 0.38 | Issue #15, score 6 of 6, merged |
 | 2027-01-02 | Rush-hour factor | CLI local | default | Auto (Copilot Fusion) | 0.59 | Issue #16, score 4 of 6, closed |
+| 2027-01-02 | Stop names helper | CLI in Actions | default | Auto (Copilot Fusion) | 0.30 | Issue #21, run 1b, merged |
+| 2027-01-02 | Driver hours tests | CLI local | test-writer | Auto (Copilot Fusion) | 0.29 | Issue #23, run 2, old test rule |
+| 2027-01-02 | Driver hours tests | CLI local | test-writer | Auto (Copilot Fusion) | 0.25 | Issue #23, run 2b, merged |
