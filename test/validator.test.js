@@ -2,8 +2,17 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateRoute } = require('../src/validator');
+const { validateRoute, stopCount } = require('../src/validator');
 const routes = require('../data/routes.json');
+
+test('R310 has five stops', () => {
+  const route = routes.find((candidate) => candidate.id === 'R310');
+  assert.equal(stopCount(route), 5);
+});
+
+test('a route without stops has a stop count of zero', () => {
+  assert.equal(stopCount({ id: 'R999' }), 0);
+});
 
 test('all sample routes are valid', () => {
   for (const route of routes) {

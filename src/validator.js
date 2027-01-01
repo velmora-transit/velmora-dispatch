@@ -32,4 +32,8 @@ function validateRoute(route) {
   return errors;
 }
 
-module.exports = { validateRoute };
+function stopCount(route) {
+  return Array.isArray(route?.stops) ? route.stops.length : 0;
+}
+
+module.exports = { validateRoute, stopCount };
