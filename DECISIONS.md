@@ -1,0 +1,2 @@
+- Keep the refactor behavior-preserving and implement it in five ordered commits.
+- Use one DEFAULT_DWELL_MINUTES constant for estimateArrivals and totalTripMinutes defaults.
