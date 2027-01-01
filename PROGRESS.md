@@ -1,5 +1,5 @@
 # Progress
 
-What is done: Steps 1-3 add the dwell constant, move addMinutes to src/time-utils.js while re-exporting it from src/timing.js, and move the addMinutes tests.
-What is next: Step 4 makes totalTripMinutes use estimateArrivals and the last arrival minus departure.
-Last commit: Step 3 commit pending.
+What is done: Steps 1-4 add the dwell constant, move addMinutes and its tests, and make totalTripMinutes derive its result from estimateArrivals.
+What is next: Step 5 updates the README table and adds the 1.1.0 changelog entry.
+Last commit: 7409c7b (Step 3).

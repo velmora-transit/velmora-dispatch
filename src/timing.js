@@ -25,9 +25,14 @@ function estimateArrivals(route, departureIso, dwellMinutes = DEFAULT_DWELL_MINU
 }
 
 function totalTripMinutes(route, dwellMinutes = DEFAULT_DWELL_MINUTES) {
-  return route.stops
-    .slice(1)
-    .reduce((sum, stop) => sum + stop.minutesFromPrevious + dwellMinutes, 0);
+  const departureIso = '1970-01-01T00:00:00.000Z';
+  const arrivals = estimateArrivals(route, departureIso, dwellMinutes);
+  if (arrivals.length === 0) {
+    return 0;
+  }
+  const lastArrival = new Date(arrivals[arrivals.length - 1].arrival);
+  const departure = new Date(departureIso);
+  return (lastArrival.getTime() - departure.getTime()) / 60000;
 }
 
 module.exports = { addMinutes, estimateArrivals, totalTripMinutes };
