@@ -13,9 +13,12 @@ function addMinutes(isoTime, minutes) {
 
 // Returns one entry per stop: { stopId, name, arrival }.
 // dwellMinutes is the time the bus waits at each stop before it leaves.
-function estimateArrivals(route, departureIso, dwellMinutes = 1) {
+function estimateArrivals(route, departureIso, dwellMinutes = 1, delayMinutes = 0) {
+  if (typeof delayMinutes !== 'number' || !Number.isFinite(delayMinutes) || delayMinutes < 0) {
+    throw new Error('delayMinutes must be 0 or more');
+  }
   const arrivals = [];
-  let clock = departureIso;
+  let clock = delayMinutes === 0 ? departureIso : addMinutes(departureIso, delayMinutes);
   route.stops.forEach((stop, index) => {
     if (index > 0) {
       clock = addMinutes(clock, stop.minutesFromPrevious + dwellMinutes);
