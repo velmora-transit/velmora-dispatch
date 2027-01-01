@@ -1,5 +1,5 @@
 # Progress
 
-What is done: Steps 1-4 add the dwell constant, move addMinutes and its tests, and make totalTripMinutes derive its result from estimateArrivals.
-What is next: Step 5 updates the README table and adds the 1.1.0 changelog entry.
-Last commit: 7409c7b (Step 3).
+What is done: Steps 1-5 add the dwell constant, move addMinutes and its tests, derive trip totals from estimateArrivals, and update README and changelog documentation.
+What is next: None.
+Last commit: 7d2dda8 (Step 4).
