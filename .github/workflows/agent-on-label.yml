@@ -1,0 +1,111 @@
+name: Agent task on label
+
+# Runs the Copilot CLI when an issue gets the label "agent-task".
+# Job 1 (agent) can only read the repository. Job 2 (open-pr) can write, but runs no AI.
+# The agent job prepares the runner first (checkout, Node.js, dependencies), like setup steps.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: agent-task-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    if: github.event.label.name == 'agent-task'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Write the task file
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          {
+            echo "Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}"
+            echo
+            echo "${ISSUE_BODY}"
+          } > "$RUNNER_TEMP/task.md"
+
+      - name: Run Copilot CLI (edit files and run tests only)
+        env:
+          # Fine-grained token with the Copilot Requests permission (organization secret).
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          test -n "$COPILOT_GITHUB_TOKEN" || { echo "Secret COPILOT_GITHUB_TOKEN is missing."; exit 1; }
+          copilot -p "Read the task in $RUNNER_TEMP/task.md and do it in this repository. Change only the files named in its Scope. Run npm test before you finish. Do not commit or push." \
+            --model=auto \
+            --allow-tool='write' \
+            --allow-tool='shell(npm test)' \
+            --deny-tool='shell(git push)' \
+            --deny-tool='shell(npm install)' \
+            --no-ask-user
+
+      - name: Save the change as a patch
+        run: |
+          git add -A
+          git diff --cached --binary > "$RUNNER_TEMP/agent.patch"
+          git diff --cached --stat
+          test -s "$RUNNER_TEMP/agent.patch" || { echo "The agent made no change."; exit 1; }
+
+      - name: Upload the patch
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-patch
+          path: ${{ runner.temp }}/agent.patch
+          retention-days: 3
+
+  open-pr:
+    needs: agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Download the patch
+        uses: actions/download-artifact@v8
+        with:
+          name: agent-patch
+          path: ${{ runner.temp }}
+
+      - name: Create a branch and a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          branch="agent/issue-${ISSUE_NUMBER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git apply --index "$RUNNER_TEMP/agent.patch"
+          git commit -m "Agent change for issue #${ISSUE_NUMBER}"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Agent: ${ISSUE_TITLE}" \
+            --body "Made by the Copilot CLI in workflow run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Closes #${ISSUE_NUMBER}."
