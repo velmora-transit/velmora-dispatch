@@ -1,0 +1,113 @@
+name: PR score
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      security-events: read
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v7
+
+      - name: Check out main for the coverage baseline
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Tests and coverage (pull request)
+        id: tests
+        continue-on-error: true
+        run: >
+          mkdir -p reports &&
+          node --test --experimental-test-coverage
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=reports/junit.xml
+          --test-reporter=lcov --test-reporter-destination=reports/lcov.info
+          "test/**/*.test.js"
+
+      - name: Coverage (main)
+        working-directory: base
+        continue-on-error: true
+        run: >
+          mkdir -p ../reports &&
+          node --test --experimental-test-coverage
+          --test-reporter=lcov --test-reporter-destination=../reports/base-lcov.info
+          "test/**/*.test.js"
+
+      - name: Count new code scanning alerts
+        id: alerts
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prRef = `refs/pull/${context.payload.pull_request.number}/merge`;
+            // Wait up to 10 minutes for CodeQL default setup to analyze this merge commit.
+            let analyzed = false;
+            for (let i = 0; i < 20 && !analyzed; i++) {
+              try {
+                const { data } = await github.rest.codeScanning.listRecentAnalyses({ owner, repo, ref: prRef, per_page: 20 });
+                analyzed = data.some((a) => a.commit_sha === context.sha);
+              } catch (error) {
+                core.info(`No analyses yet (${error.status}).`);
+              }
+              if (!analyzed) await new Promise((r) => setTimeout(r, 30000));
+            }
+            if (!analyzed) {
+              core.warning('CodeQL has not finished for this commit. Re-run this job later.');
+              core.setOutput('new', '');
+              return;
+            }
+            const list = async (ref) => github.paginate(github.rest.codeScanning.listAlertsForRepo, { owner, repo, ref, state: 'open', per_page: 100 });
+            const onPr = await list(prRef);
+            const onMain = await list(`refs/heads/${context.payload.pull_request.base.ref}`);
+            const known = new Set(onMain.map((a) => a.number));
+            const fresh = onPr.filter((a) => !known.has(a.number));
+            core.setOutput('new', String(fresh.length));
+
+      - name: Build the score
+        env:
+          JUNIT: reports/junit.xml
+          HEAD_LCOV: reports/lcov.info
+          BASE_LCOV: reports/base-lcov.info
+          NEW_ALERTS: ${{ steps.alerts.outputs.new }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          node scripts/pr-score.js
+          cat reports/score.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update the score comment
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('reports/score.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const mine = comments.find((c) => c.body && c.body.includes('<!-- velmora-pr-score -->'));
+            if (mine) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Fail the check when tests fail
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "Tests failed - see the score comment."
+          exit 1
