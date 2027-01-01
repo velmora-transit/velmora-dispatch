@@ -1,0 +1,7 @@
+{
+  "updated": "2027-01-04",
+  "closedStops": [
+    { "id": "S03", "name": "Harbor Gate", "reason": "Roadworks", "until": "2027-02-15" },
+    { "id": "S22", "name": "Clinic North", "reason": "Shelter replacement", "until": "2027-01-29" }
+  ]
+}

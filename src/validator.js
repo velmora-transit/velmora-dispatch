@@ -36,4 +36,11 @@ function stopCount(route) {
   return Array.isArray(route?.stops) ? route.stops.length : 0;
 }
 
-module.exports = { validateRoute, stopCount };
+function closedStopWarnings(route, closedStops) {
+  const routeStopIds = new Set(route.stops.map((stop) => stop.id));
+  return closedStops.closedStops
+    .filter((stop) => routeStopIds.has(stop.id))
+    .map((stop) => `Route ${route.id} uses closed stop ${stop.id} (${stop.name})`);
+}
+
+module.exports = { validateRoute, stopCount, closedStopWarnings };

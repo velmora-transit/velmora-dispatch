@@ -2,8 +2,21 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateRoute, stopCount } = require('../src/validator');
+const { validateRoute, stopCount, closedStopWarnings } = require('../src/validator');
 const routes = require('../data/routes.json');
+const closedStops = require('../data/closed-stops.json');
+
+test('R101 warns about closed stop S03', () => {
+  const route = routes.find((candidate) => candidate.id === 'R101');
+  assert.deepEqual(closedStopWarnings(route, closedStops), [
+    'Route R101 uses closed stop S03 (Harbor Gate)',
+  ]);
+});
+
+test('R205 has no closed-stop warnings', () => {
+  const route = routes.find((candidate) => candidate.id === 'R205');
+  assert.deepEqual(closedStopWarnings(route, closedStops), []);
+});
 
 test('R310 has five stops', () => {
   const route = routes.find((candidate) => candidate.id === 'R310');
