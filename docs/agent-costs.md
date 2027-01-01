@@ -23,3 +23,6 @@ One row per agent run. Read the AI Credits from `/usage` in the Copilot CLI, or 
 | 2027-01-02 | Driver hours tests | CLI local | test-writer | Auto (Copilot Fusion) | 0.25 | Issue #23, run 2b, merged |
 | 2027-01-02 | Midnight and noon tests | CLI local | test-writer | Auto (Copilot Fusion) | 0.26 | Issue #25, version 1, merged |
 | 2027-01-02 | Trip minutes tests | CLI local | test-writer-v2 | Auto (Copilot Fusion) | 0.31 | Issue #26, version 2, merged |
+| 2027-01-02 | Occupancy check | CLI local | default | Auto (Copilot Fusion) | 0.51 | Issue #32, in parallel, merged |
+| 2027-01-02 | Arrival with delay | CLI local | default | Auto (Copilot Fusion) | 0.26 | Issue #33, in parallel, merged |
+| 2027-01-02 | Occupancy text | CLI local | default | Auto (Copilot Fusion) | 0.30 | Issue #34, in parallel, conflict solved by hand |
