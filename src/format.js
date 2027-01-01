@@ -11,6 +11,11 @@ function formatArrivalLine(entry) {
   return `${formatTime(entry.arrival)}  ${entry.name}`;
 }
 
+function formatDelayedArrival(entry, delayMinutes) {
+  const arrivalLine = formatArrivalLine(entry);
+  return delayMinutes === 0 ? arrivalLine : `${arrivalLine} (+${delayMinutes} min)`;
+}
+
 function formatRouteSummary(route) {
   return `${route.id} ${route.name}: ${route.stops.length} stops, ${totalTripMinutes(route)} min`;
 }
@@ -20,8 +25,8 @@ function stopNames(route) {
 }
 
 function formatOccupancy(bus) {
-  const percent = Math.round((bus.passengers / bus.capacity) * 100);
+  const percent = Math.round((bus.occupancy / bus.capacity) * 100);
   return `${bus.id} ${percent}% full`;
 }
 
-module.exports = { formatTime, formatArrivalLine, formatRouteSummary, stopNames, formatOccupancy };
+module.exports = { formatTime, formatArrivalLine, formatDelayedArrival, formatRouteSummary, stopNames, formatOccupancy };
