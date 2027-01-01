@@ -1,0 +1,35 @@
+[
+  {
+    "id": "R101",
+    "name": "Harbor Loop",
+    "minCapacity": 40,
+    "stops": [
+      { "id": "S01", "name": "Central Depot", "minutesFromPrevious": 0 },
+      { "id": "S02", "name": "Market Square", "minutesFromPrevious": 6 },
+      { "id": "S03", "name": "Harbor Gate", "minutesFromPrevious": 9 },
+      { "id": "S04", "name": "Ferry Terminal", "minutesFromPrevious": 4 }
+    ]
+  },
+  {
+    "id": "R205",
+    "name": "University Express",
+    "minCapacity": 60,
+    "stops": [
+      { "id": "S01", "name": "Central Depot", "minutesFromPrevious": 0 },
+      { "id": "S10", "name": "Library Lane", "minutesFromPrevious": 11 },
+      { "id": "S11", "name": "Science Park", "minutesFromPrevious": 7 }
+    ]
+  },
+  {
+    "id": "R310",
+    "name": "Hillside Shuttle",
+    "minCapacity": 20,
+    "stops": [
+      { "id": "S20", "name": "Hillside Station", "minutesFromPrevious": 0 },
+      { "id": "S21", "name": "Orchard Road", "minutesFromPrevious": 5 },
+      { "id": "S22", "name": "Clinic North", "minutesFromPrevious": 8 },
+      { "id": "S23", "name": "Reservoir View", "minutesFromPrevious": 6 },
+      { "id": "S24", "name": "Summit Park", "minutesFromPrevious": 10 }
+    ]
+  }
+]

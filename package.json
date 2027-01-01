@@ -1,0 +1,16 @@
+{
+  "name": "velmora-dispatch",
+  "version": "1.0.0",
+  "description": "Velmora Transit Software - route and arrival-time service (training sample, synthetic data only)",
+  "main": "src/index.js",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "start": "node src/index.js R101"
+  }
+}

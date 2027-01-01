@@ -1,0 +1,26 @@
+name: Deploy (simulated)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'data/**'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Pretend to deploy
+        run: |
+          echo "Deploying velmora-dispatch commit ${GITHUB_SHA::7} to production (simulated)."
+          echo "### Simulated deploy" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit \`${GITHUB_SHA::7}\` would be deployed to production." >> "$GITHUB_STEP_SUMMARY"
