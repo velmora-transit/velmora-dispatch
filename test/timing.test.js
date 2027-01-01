@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const { describe, it } = test;
 const assert = require('node:assert/strict');
 const { estimateArrivals, totalTripMinutes } = require('../src/timing');
 const routes = require('../data/routes.json');
@@ -54,6 +55,17 @@ test('estimateArrivals rejects non-number delay', () => {
   );
 });
 
-test('totalTripMinutes includes dwell time at each later stop', () => {
-  assert.equal(totalTripMinutes(harborLoop), 22);
+describe('totalTripMinutes', () => {
+  const cases = [
+    { routeId: 'R101', expectedMinutes: 22 },
+    { routeId: 'R205', expectedMinutes: 20 },
+    { routeId: 'R310', expectedMinutes: 33 },
+  ];
+
+  for (const { routeId, expectedMinutes } of cases) {
+    it(`includes dwell time at each later stop for ${routeId}`, () => {
+      const route = routes.find((candidate) => candidate.id === routeId);
+      assert.equal(totalTripMinutes(route), expectedMinutes);
+    });
+  }
 });
