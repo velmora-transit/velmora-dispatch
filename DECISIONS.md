@@ -1,0 +1,4 @@
+- Keep the refactor behavior-preserving and implement it in five ordered commits.
+- Use one DEFAULT_DWELL_MINUTES constant for estimateArrivals and totalTripMinutes defaults.
+- Keep addMinutes available from src/timing.js through re-export for compatibility while moving implementation to src/time-utils.js.
+- Reverted the out-of-scope src/rules.js change to MAX_DRIVER_HOURS because issue #13 excludes that file.

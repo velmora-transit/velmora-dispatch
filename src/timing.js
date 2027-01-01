@@ -3,17 +3,13 @@
 // Arrival-time helpers for Velmora dispatch.
 // All times are ISO 8601 strings in UTC. Travel minutes come from the route data.
 
-function addMinutes(isoTime, minutes) {
-  const start = new Date(isoTime);
-  if (Number.isNaN(start.getTime())) {
-    throw new Error(`Invalid time: ${isoTime}`);
-  }
-  return new Date(start.getTime() + minutes * 60000).toISOString();
-}
+const { addMinutes } = require('./time-utils');
+
+const DEFAULT_DWELL_MINUTES = 1;
 
 // Returns one entry per stop: { stopId, name, arrival }.
 // dwellMinutes is the time the bus waits at each stop before it leaves.
-function estimateArrivals(route, departureIso, dwellMinutes = 1, delayMinutes = 0) {
+function estimateArrivals(route, departureIso, dwellMinutes = DEFAULT_DWELL_MINUTES, delayMinutes = 0) {
   if (typeof delayMinutes !== 'number' || !Number.isFinite(delayMinutes) || delayMinutes < 0) {
     throw new Error('delayMinutes must be 0 or more');
   }
@@ -28,10 +24,15 @@ function estimateArrivals(route, departureIso, dwellMinutes = 1, delayMinutes = 
   return arrivals;
 }
 
-function totalTripMinutes(route, dwellMinutes = 1) {
-  return route.stops
-    .slice(1)
-    .reduce((sum, stop) => sum + stop.minutesFromPrevious + dwellMinutes, 0);
+function totalTripMinutes(route, dwellMinutes = DEFAULT_DWELL_MINUTES) {
+  const departureIso = '1970-01-01T00:00:00.000Z';
+  const arrivals = estimateArrivals(route, departureIso, dwellMinutes);
+  if (arrivals.length === 0) {
+    return 0;
+  }
+  const lastArrival = new Date(arrivals[arrivals.length - 1].arrival);
+  const departure = new Date(departureIso);
+  return (lastArrival.getTime() - departure.getTime()) / 60000;
 }
 
 module.exports = { addMinutes, estimateArrivals, totalTripMinutes };

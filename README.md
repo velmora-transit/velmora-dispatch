@@ -7,6 +7,7 @@ Route and arrival-time service for **Velmora Transit Software**, a fictional bus
 | Path | Purpose |
 | --- | --- |
 | `src/timing.js` | Arrival-time estimates for each stop on a route |
+| `src/time-utils.js` | Shared time conversion helpers |
 | `src/validator.js` | Route validator (id format, stops, travel minutes) |
 | `src/rules.js` | Dispatch rules (bus status, seats, driver hours) |
 | `src/format.js` | Shared formatting helpers |
