@@ -16,6 +16,9 @@ function validateRoute(route) {
     errors.push('Route needs at least two stops');
     return errors;
   }
+  if (route.stops.length > 30) {
+    errors.push('Route has more than 30 stops');
+  }
   const seen = new Set();
   route.stops.forEach((stop, index) => {
     if (!stop.id || !stop.name) {

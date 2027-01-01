@@ -43,6 +43,25 @@ test('a route needs at least two stops', () => {
   assert.deepEqual(errors, ['Route needs at least two stops']);
 });
 
+test('a route with 31 stops is rejected', () => {
+  const stops = Array.from({ length: 31 }, (_, index) => ({
+    id: `S${index}`,
+    name: `Stop ${index}`,
+    minutesFromPrevious: index > 0 ? 1 : undefined,
+  }));
+  const errors = validateRoute({ id: 'R999', stops });
+  assert.deepEqual(errors, ['Route has more than 30 stops']);
+});
+
+test('a route with 30 stops is accepted', () => {
+  const stops = Array.from({ length: 30 }, (_, index) => ({
+    id: `S${index}`,
+    name: `Stop ${index}`,
+    minutesFromPrevious: index > 0 ? 1 : undefined,
+  }));
+  assert.deepEqual(validateRoute({ id: 'R999', stops }), []);
+});
+
 test('a stop without a name is rejected', () => {
   const route = structuredClone(routes[0]);
   delete route.stops[0].name;
