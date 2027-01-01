@@ -3,15 +3,9 @@
 // Arrival-time helpers for Velmora dispatch.
 // All times are ISO 8601 strings in UTC. Travel minutes come from the route data.
 
-const DEFAULT_DWELL_MINUTES = 1;
+const { addMinutes } = require('./time-utils');
 
-function addMinutes(isoTime, minutes) {
-  const start = new Date(isoTime);
-  if (Number.isNaN(start.getTime())) {
-    throw new Error(`Invalid time: ${isoTime}`);
-  }
-  return new Date(start.getTime() + minutes * 60000).toISOString();
-}
+const DEFAULT_DWELL_MINUTES = 1;
 
 // Returns one entry per stop: { stopId, name, arrival }.
 // dwellMinutes is the time the bus waits at each stop before it leaves.
