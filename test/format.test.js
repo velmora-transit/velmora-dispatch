@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const routes = require('../data/routes.json');
-const { formatTime, formatArrivalLine, formatRouteSummary } = require('../src/format');
+const { formatTime, formatArrivalLine, formatRouteSummary, stopNames } = require('../src/format');
 
 test('formatTime shows hours and minutes', () => {
   assert.equal(formatTime('2027-01-11T07:05:00.000Z'), '07:05');
@@ -20,4 +20,12 @@ test('formatRouteSummary includes the R101 stop count and trip time', () => {
 
 test('formatRouteSummary includes the R310 stop count and trip time', () => {
   assert.equal(formatRouteSummary(routes.find((route) => route.id === 'R310')), 'R310 Hillside Shuttle: 5 stops, 33 min');
+});
+
+test('stopNames lists the R205 stop names in route order', () => {
+  assert.deepEqual(stopNames(routes.find((route) => route.id === 'R205')), [
+    'Central Depot',
+    'Library Lane',
+    'Science Park'
+  ]);
 });
