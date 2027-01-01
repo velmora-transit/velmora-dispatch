@@ -2,3 +2,5 @@
 - Use one DEFAULT_DWELL_MINUTES constant for estimateArrivals and totalTripMinutes defaults.
 - Keep addMinutes available from src/timing.js through re-export for compatibility while moving implementation to src/time-utils.js.
 - Reverted the out-of-scope src/rules.js change to MAX_DRIVER_HOURS because issue #13 excludes that file.
+- Merge order for the occupancy feature: sub-issue 2 (delay format) first, then sub-issue 3 (occupancy format). Both changed the exports of src/format.js, so the conflict was resolved by keeping both and rerunning the tests.
+- The number of people on board is always in the field `occupancy`. One agent had used `passengers`; this was corrected while resolving the conflict.
