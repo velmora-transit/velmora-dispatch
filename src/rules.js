@@ -18,4 +18,11 @@ function canDispatch(bus, route) {
   return { allowed: reasons.length === 0, reasons };
 }
 
-module.exports = { canDispatch, MAX_DRIVER_HOURS };
+function validateOccupancy(bus) {
+  if (!Number.isInteger(bus.occupancy) || bus.occupancy < 0 || bus.occupancy > bus.capacity) {
+    return [`Occupancy must be a whole number between 0 and bus capacity (${bus.capacity})`];
+  }
+  return [];
+}
+
+module.exports = { canDispatch, MAX_DRIVER_HOURS, validateOccupancy };

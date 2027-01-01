@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { canDispatch } = require('../src/rules');
+const { canDispatch, validateOccupancy } = require('../src/rules');
 
 const route = { id: 'R101', minCapacity: 40 };
 
@@ -28,4 +28,24 @@ test('a driver with eight and a half hours today may be dispatched', () => {
   const bus = { id: 'B12', status: 'ready', capacity: 45, driverHoursToday: 8.5 };
 
   assert.equal(canDispatch(bus, route).allowed, true);
+});
+
+test('a whole-number occupancy within capacity is valid', () => {
+  const bus = { id: 'B12', capacity: 45, occupancy: 32 };
+
+  assert.deepEqual(validateOccupancy(bus), []);
+});
+
+test('negative and non-whole-number occupancy is rejected', () => {
+  const negativeBus = { id: 'B12', capacity: 45, occupancy: -1 };
+  const fractionalBus = { id: 'B13', capacity: 45, occupancy: 2.5 };
+
+  assert.equal(validateOccupancy(negativeBus).length, 1);
+  assert.equal(validateOccupancy(fractionalBus).length, 1);
+});
+
+test('occupancy greater than capacity is rejected', () => {
+  const bus = { id: 'B12', capacity: 45, occupancy: 46 };
+
+  assert.equal(validateOccupancy(bus).length, 1);
 });
