@@ -31,7 +31,7 @@ jobs:
           node-version: 22
 
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund --no-package-lock
+        run: npm ci --no-audit --no-fund
 
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
