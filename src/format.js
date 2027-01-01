@@ -15,4 +15,8 @@ function formatRouteSummary(route) {
   return `${route.id} ${route.name}: ${route.stops.length} stops, ${totalTripMinutes(route)} min`;
 }
 
-module.exports = { formatTime, formatArrivalLine, formatRouteSummary };
+function stopNames(route) {
+  return route.stops.map((stop) => stop.name);
+}
+
+module.exports = { formatTime, formatArrivalLine, formatRouteSummary, stopNames };
