@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const routes = require('../data/routes.json');
-const { formatTime, formatArrivalLine, formatDelayedArrival, formatRouteSummary, stopNames } = require('../src/format');
+const { formatTime, formatArrivalLine, formatDelayedArrival, formatRouteSummary, stopNames, formatOccupancy } = require('../src/format');
 
 test('formatTime shows hours and minutes', () => {
   assert.equal(formatTime('2027-01-11T07:05:00.000Z'), '07:05');
@@ -46,4 +46,12 @@ test('stopNames lists the R205 stop names in route order', () => {
     'Library Lane',
     'Science Park'
   ]);
+});
+
+test('formatOccupancy rounds passenger load to a whole percentage', () => {
+  assert.equal(formatOccupancy({ id: 'B12', occupancy: 28, capacity: 45 }), 'B12 62% full');
+});
+
+test('formatOccupancy shows a full bus as 100 percent', () => {
+  assert.equal(formatOccupancy({ id: 'B12', occupancy: 45, capacity: 45 }), 'B12 100% full');
 });
