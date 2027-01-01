@@ -7,3 +7,5 @@ One row per agent run. Read the AI Credits from `/usage` in the Copilot CLI, or 
 | 2027-01-01 | Add route summary | CLI local | default | Auto (Copilot Fusion) | 0.52 | Issue #1, under a minute |
 | 2027-01-01 | Validator edge-case tests | CLI local | default | Auto (Copilot Fusion) | 0.35 | Issue #3, run A, not merged |
 | 2027-01-01 | Validator edge-case tests | CLI local | test-writer | Auto (Copilot Fusion) | 0.31 | Issue #3, run B, merged |
+| 2027-01-01 | Plan for delayed departures | CLI local | planner | Auto (Copilot Fusion) | not shown | Issue #5, silent run (-s) |
+| 2027-01-01 | Delayed departures | CLI local | default | Auto (Copilot Fusion) | 0.77 | Issue #5, after approval |
