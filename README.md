@@ -24,3 +24,5 @@ npm start
 ```
 
 Requires Node.js 22 or later. There are no dependencies to install.
+
+Releases wait for the production approval. This is on purpose.
